@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111519">
+  <meta name="description" content="Club Rally RC Granada. Calendario, campeonato, fotos y vídeos de nuestro club.">
+  <title>Club Rally RC Granada</title>
+  <link rel="icon" href="./assets/logo.jpg">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link id="color-theme" rel="stylesheet" href="./styles/theme-app.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Club Rally RC Granada, inicio">
+      <img src="./assets/logo.jpg" alt="" width="48" height="48">
+      <span>CLUB <b>RALLY RC</b><small>GRANADA</small></span>
+    </a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+    <nav id="site-nav" class="site-nav" aria-label="Navegación principal">
+      <a href="#calendario">Calendario</a><a href="#galeria">Galería</a>
+      <a href="#campeonato">Campeonato</a><a href="#historico">Histórico</a><a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+  <main id="contenido">
+    <section class="hero section-wrap" id="inicio">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> MOTOR · AMISTAD · GRANADA</p>
+        <h1>Pasión por el<br><em>Rally RC.</em></h1>
+        <p class="hero-intro">Compartimos la emoción de competir, aprender y disfrutar del radiocontrol en Granada.</p>
+        <div class="button-row"><a class="button button-primary" href="#calendario">Ver calendario <span aria-hidden="true">↗</span></a><a class="button button-quiet" href="#campeonato">Clasificación actual</a></div>
+      </div>
+      <div class="hero-art" role="img" aria-label="Espacio reservado para una fotografía del club">
+        <div class="photo-placeholder"><span>FOTO DEL CLUB</span><small>Próximamente</small></div>
+        <div class="hero-stamp"><b>RC</b><span>GRANADA<br>RACING CLUB</span></div>
+      </div>
+      <div class="hero-foot"><span>01 — VELOCIDAD</span><span>02 — TÉCNICA</span><span>03 — COMUNIDAD</span></div>
+    </section>
+
+    <section class="section-wrap section-block" id="calendario">
+      <div class="section-heading"><div><p class="eyebrow">PRÓXIMOS ENCUENTROS</p><h2>Calendario<span class="accent">.</span></h2></div><p class="section-note">Nos vemos en la pista.</p></div>
+      <div id="calendar-list" class="calendar-list"><p class="empty-state">Cargando calendario…</p></div>
+    </section>
+
+    <section class="gallery-section section-block" id="galeria">
+      <div class="section-wrap">
+        <div class="section-heading"><div><p class="eyebrow">FUERA Y DENTRO DE LA PISTA</p><h2>La vida del club<span class="accent">.</span></h2></div><a id="instagram-link" class="text-link" href="https://www.instagram.com/club_rallyrc_granada/" target="_blank" rel="noopener noreferrer">Instagram del club ↗</a></div>
+        <div id="gallery-grid" class="gallery-grid"><div class="gallery-placeholder">FOTOS<br><small>Próximamente</small></div><div class="gallery-placeholder gallery-placeholder-alt">REELS & VÍDEOS<br><small>Próximamente</small></div><div class="gallery-placeholder">DÍA DE CARRERA<br><small>Próximamente</small></div></div>
+        <p class="gallery-hint">Fotos y vídeos publicados en los perfiles oficiales del club.</p>
+      </div>
+    </section>
+
+    <section class="section-wrap section-block" id="campeonato">
+      <div class="section-heading"><div><p class="eyebrow">TEMPORADA EN CURSO</p><h2>Campeonato<span class="accent">.</span></h2></div><span id="championship-status" class="status-pill">Cargando</span></div>
+      <div class="champ-controls"><label for="category-filter">Categoría</label><select id="category-filter"><option value="">Todas</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>POS.</th><th>PILOTO</th><th>CATEGORÍA</th><th>CARRERAS</th><th>PUNTOS</th></tr></thead><tbody id="standings-body"><tr><td colspan="5">Cargando clasificación…</td></tr></tbody></table></div>
+      <div id="race-results" class="race-results"></div>
+      <p id="sync-note" class="sync-note"></p>
+    </section>
+
+    <section class="history-section section-block" id="historico">
+      <div class="section-wrap">
+        <div class="section-heading"><div><p class="eyebrow">TEMPORADAS ANTERIORES</p><h2>En el archivo<span class="accent">.</span></h2></div><select id="history-season" aria-label="Selecciona una temporada"><option value="">Selecciona temporada</option></select></div>
+        <div id="history-content" class="history-content"><p class="empty-state">Las temporadas archivadas aparecerán aquí.</p></div>
+      </div>
+    </section>
+
+    <section class="contact-section section-block" id="contacto">
+      <div class="section-wrap contact-grid"><div><p class="eyebrow">¿TE GUSTA EL RALLY RC?</p><h2>Nos vemos<br>en la pista<span class="accent">.</span></h2></div><div class="contact-card"><p>¿Quieres conocer el club o venir a una carrera? Estamos preparando nuevas formas de contacto.</p><form><label>Tu nombre<input disabled placeholder="Próximamente"></label><label>Tu mensaje<textarea disabled placeholder="El formulario todavía no está activo"></textarea></label><button class="button button-primary" type="button" disabled>Próximamente</button></form><a id="contact-instagram" class="text-link" href="https://www.instagram.com/club_rallyrc_granada/" target="_blank" rel="noopener noreferrer">Escríbenos por Instagram ↗</a></div></div>
+    </section>
+  </main>
+  <footer class="site-footer"><a class="brand brand-small" href="#inicio"><img src="./assets/logo.jpg" alt="" width="36" height="36"><span>CLUB <b>RALLY RC</b><small>GRANADA</small></span></a><p>Pasión por el radiocontrol, desde Granada.</p><button id="theme-switch" class="theme-switch" type="button" aria-pressed="false">Probar paleta del club</button><span id="last-updated">Datos públicos</span></footer>
+  <script src="./scripts/app.js" defer></script>
+</body>
+</html>
