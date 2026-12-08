@@ -23,3 +23,14 @@ button.race-card:hover,button.race-card.is-selected{border-color:var(--accent);b
 .race-table caption{text-align:left;padding:12px;color:var(--muted);font-size:11px}
 .race-table td,.race-table th{padding:11px 12px}
 @media(max-width:760px){.race-cards{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.race-detail-heading{align-items:flex-start;flex-direction:column}}
+
+/* La galería muestra publicaciones embebidas de las redes, no imágenes de muestra. */
+.gallery-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+.gallery-grid>.empty-state{grid-column:1/-1}
+.social-embed{min-width:0;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.social-embed iframe{display:block;width:100%;height:520px;border:0;background:#fff}
+.social-embed-link{display:block;padding:11px 14px;border-top:1px solid var(--line);color:var(--accent);font-size:11px;font-weight:700}
+.social-embed-link:hover{text-decoration:underline}
+.gallery-item{min-height:320px}
+@media(max-width:760px){.gallery-grid{grid-template-columns:1fr}.social-embed iframe{height:500px}}
+.hero-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center 55%}

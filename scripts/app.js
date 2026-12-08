@@ -125,20 +125,52 @@ function showHistory(seasons = []) {
     connectRaceSelector(historyRaceRoot, payload);
   };
 }
-function showGallery(items = [], albums = []) {
+function instagramEmbedUrl(value) {
+  try {
+    const url = new URL(String(value));
+    if (url.protocol !== "https:" || !/(^|\.)instagram\.com$/i.test(url.hostname)) return "";
+    const match = url.pathname.match(/^\/(p|reel|tv)\/([A-Za-z0-9_-]+)\/?/i);
+    return match ? `https://www.instagram.com/${match[1].toLowerCase()}/${match[2]}/embed/` : "";
+  } catch {
+    return "";
+  }
+}
+function youtubeEmbedUrl(value) {
+  try {
+    const url = new URL(String(value));
+    if (url.protocol !== "https:") return "";
+    let id = "";
+    if (url.hostname === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
+    if (/(^|\.)youtube\.com$/i.test(url.hostname)) {
+      id = url.searchParams.get("v") || url.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{11})/)?.[1] || "";
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : "";
+  } catch {
+    return "";
+  }
+}
+function showGallery(items = [], albums = [], instagramProfile = "https://www.instagram.com/club_rallyrc_granada/") {
   const root = $("#gallery-grid");
-  const published = items.filter((item) => item.url);
-  if (!published.length) return;
+  const published = items.filter((item) => {
+    try { return new URL(String(item.url)).protocol === "https:"; } catch { return false; }
+  });
+  if (!published.length) {
+    root.innerHTML = `<p class="empty-state">Todavía no hay publicaciones seleccionadas para la galería. <a class="text-link" href="${safe(instagramProfile)}" target="_blank" rel="noopener noreferrer">Ver Instagram del club ↗</a></p>`;
+    return;
+  }
   root.innerHTML = published.slice(0, 9).map((item) => {
     const url = safe(item.url);
     const title = safe(item.titulo || "Contenido del club");
-    const isInstagram = /instagram\.com/.test(url);
-    const youtubeId = (url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/) || [])[1] || "";
-    if (youtubeId) {
-      return `<div class="gallery-video"><iframe src="https://www.youtube-nocookie.com/embed/${safe(youtubeId)}" title="${title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe><span>${title}</span></div>`;
+    const instagramEmbed = instagramEmbedUrl(item.url);
+    const youtubeEmbed = youtubeEmbedUrl(item.url);
+    if (instagramEmbed) {
+      return `<article class="social-embed"><iframe src="${instagramEmbed}" title="${title} — Instagram" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a class="social-embed-link" href="${url}" target="_blank" rel="noopener noreferrer">Ver publicación en Instagram ↗</a></article>`;
+    }
+    if (youtubeEmbed) {
+      return `<article class="social-embed"><iframe src="${youtubeEmbed}" title="${title} — YouTube" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe><a class="social-embed-link" href="${url}" target="_blank" rel="noopener noreferrer">Ver vídeo en YouTube ↗</a></article>`;
     }
     const thumbnail = item.miniatura ? `<img src="${safe(item.miniatura)}" alt="${safe(item.alt || title)}" loading="lazy">` : `<span>${title}</span>`;
-    return `<a class="gallery-placeholder gallery-item" href="${url}" target="_blank" rel="noopener noreferrer">${thumbnail}<small>${isInstagram ? "Ver en Instagram ↗" : "Abrir ↗"}</small></a>`;
+    return `<a class="gallery-placeholder gallery-item" href="${url}" target="_blank" rel="noopener noreferrer">${thumbnail}<small>Abrir publicación ↗</small></a>`;
   }).join("");
   if (albums.length) root.dataset.albumCount = String(albums.length);
 }
@@ -155,7 +187,7 @@ async function loadData() {
   $("#instagram-link").href = instagram;
   $("#contact-instagram").href = instagram;
   if (siteData.youtubeUrl) $("#instagram-link").insertAdjacentHTML("afterend", ` <a class="text-link" href="${safe(siteData.youtubeUrl)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>`);
-  showGallery(siteData.multimedia || [], siteData.albumes || []);
+  showGallery(siteData.multimedia || [], siteData.albumes || [], instagram);
   const active = siteData.campeonatoActivo || {};
   showChampionship(active);
   showHistory(siteData.archivo || []);
