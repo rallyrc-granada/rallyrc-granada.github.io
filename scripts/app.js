@@ -30,14 +30,59 @@ function allStandings(championship) {
   return [];
 }
 function raceCardsMarkup(championship) {
-  const results = championship?.resultados || [];
   const races = championship?.carreras || [];
   if (!races.length) return '<p class="empty-state">Los resultados aparecerán cuando se publiquen las carreras.</p>';
-  return races.map((race) => {
-    const raceResults = results.filter((result) => result.carreraId === race.carreraId)
-      .sort((a, b) => Number(a.posicion || 9999) - Number(b.posicion || 9999));
-    return `<details class="race-card"><summary><h3>${safe(race.nombre || "Carrera")}</h3><p>${safe(dateText(race.fechaPublicacion || race.fecha))} · ${safe(race.totalParticipantes || raceResults.length)} participantes</p></summary>${raceResults.length ? `<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>POS.</th><th>PILOTO</th><th>CATEGORÍA</th><th>TOTAL</th></tr></thead><tbody>${raceResults.map((result) => `<tr><td>${safe(result.posicion)}</td><td>${safe(result.piloto)}</td><td>${safe(result.categoria)}</td><td>${safe(result.total ?? "—")}</td></tr>`).join("")}</tbody></table></div><div class="pass-results">${raceResults.map((result) => `<details><summary>${safe(result.piloto)} · ${safe(result.categoria)}</summary><div class="table-wrap"><table><thead><tr><th>PASADA</th><th>TIEMPO</th><th>PENALIZACIÓN</th><th>TOTAL</th></tr></thead><tbody>${(result.pasadas || []).map((pass) => `<tr><td>${safe(pass.label)}</td><td>${safe(pass.tiempo ?? "—")}</td><td>${safe(pass.penalizacion || "—")}</td><td>${safe(pass.total ?? "—")}${pass.descartada ? " · descartada" : ""}</td></tr>`).join("")}</tbody></table></div></details>`).join("")}</div>` : '<p class="sync-note">No hay resultados detallados disponibles para esta carrera.</p>'}</details>`;
+  return `<div class="race-cards" role="group" aria-label="Selecciona una carrera">${races.map((race, index) => {
+    const count = (championship?.resultados || []).filter((result) => result.carreraId === race.carreraId).length;
+    return `<button class="race-card${index === 0 ? " is-selected" : ""}" type="button" data-race-id="${safe(race.carreraId)}" aria-pressed="${index === 0}"><span class="race-card-title">${safe(race.nombre || "Carrera")}</span><span class="race-card-meta">${safe(dateText(race.fechaPublicacion || race.fecha))} · ${count} resultados</span></button>`;
+  }).join("")}</div><div class="race-detail" aria-live="polite"></div>`;
+}
+function raceTableMarkup(championship, race) {
+  const results = (championship?.resultados || [])
+    .filter((result) => result.carreraId === race.carreraId)
+    .sort((a, b) => Number(a.posicion || 9999) - Number(b.posicion || 9999));
+  const definition = race.definicion || {};
+  const passes = definition.pasadas || [];
+  if (!results.length) return '<p class="empty-state">Todavía no hay resultados para esta carrera.</p>';
+  const headers = passes.map((pass) => `<th scope="col">${safe(pass.label || pass.pasadaId)}</th>`).join("");
+  const rows = results.map((result) => {
+    const passValues = Object.fromEntries((result.pasadas || []).map((pass) => [pass.pasadaId, pass]));
+    const passCells = passes.map((pass) => {
+      const value = passValues[pass.pasadaId];
+      const discarded = value?.descartada;
+      const time = value?.total ?? value?.tiempo;
+      return `<td class="numeric${discarded ? " discarded-text" : ""}"${discarded ? ' title="Pasada descartada"' : ""}>${safe(formatRaceTime(time))}</td>`;
+    }).join("");
+    return `<tr><td class="numeric">${safe(result.posicion)}</td><td>${safe(result.piloto)}</td><td>${safe(result.categoria)}</td>${passCells}<td class="numeric">${safe(formatRaceTime(result.penalizaciones))}</td><td class="numeric"><strong>${safe(formatRaceTime(result.total))}</strong></td><td class="numeric">${safe(formatRaceTime(result.gap))}</td><td>${safe(result.estado || "—")}</td></tr>`;
   }).join("");
+  return `<div class="table-wrap race-table-wrap"><table class="race-table"><caption>Clasificación de ${safe(race.nombre || "la carrera")}</caption><thead><tr><th scope="col">POS.</th><th scope="col">PILOTO</th><th scope="col">CATEGORÍA</th>${headers}<th scope="col">PEN.</th><th scope="col">TOTAL</th><th scope="col">GAP</th><th scope="col">ESTADO</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function formatRaceTime(value) {
+  if (value === "" || value === null || value === undefined || value === "-") return "—";
+  const number = Number(value);
+  return Number.isFinite(number)
+    ? `${new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 }).format(number)} s`
+    : String(value);
+}
+function connectRaceSelector(root, championship) {
+  const detail = root.querySelector(".race-detail");
+  if (!detail) return;
+  const selectRace = (raceId) => {
+    const race = (championship.carreras || []).find((item) => item.carreraId === raceId);
+    if (!race) return;
+    root.querySelectorAll(".race-card").forEach((button) => {
+      const selected = button.dataset.raceId === raceId;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    detail.innerHTML = `<div class="race-detail-heading"><div><p class="eyebrow">RESULTADOS DE CARRERA</p><h3>${safe(race.nombre || "Carrera")}</h3></div><span class="race-card-meta">${safe(dateText(race.fechaPublicacion || race.fecha))}</span></div>${raceTableMarkup(championship, race)}`;
+  };
+  root.addEventListener("click", (event) => {
+    const button = event.target.closest(".race-card");
+    if (button && root.contains(button)) selectRace(button.dataset.raceId);
+  });
+  const first = root.querySelector(".race-card");
+  if (first) selectRace(first.dataset.raceId);
 }
 function showChampionship(championship, archiveMode = false) {
   const rows = allStandings(championship);
@@ -51,7 +96,9 @@ function showChampionship(championship, archiveMode = false) {
     categorySelect.onchange = () => renderStandings(rows, categorySelect.value);
   }
   renderStandings(rows, "");
-  $("#race-results").innerHTML = raceCardsMarkup(championship);
+  const raceRoot = $("#race-results");
+  raceRoot.innerHTML = raceCardsMarkup(championship);
+  connectRaceSelector(raceRoot, championship);
 }
 function renderStandings(rows, category) {
   const filtered = category ? rows.filter((row) => row.categoria === category) : rows;
@@ -74,6 +121,8 @@ function showHistory(seasons = []) {
     }
     const payload = typeof season.dataJson === "string" ? JSON.parse(season.dataJson) : season;
     $("#history-content").innerHTML = `<article class="history-card"><h3>${safe(payload.nombre || season.nombre)} · ${safe(payload.temporada || season.temporada)}</h3><p>Temporada archivada · ${safe((payload.carreras || []).length)} carreras</p><div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>POS.</th><th>PILOTO</th><th>CATEGORÍA</th><th>PUNTOS</th></tr></thead><tbody>${allStandings(payload).map((row, i) => `<tr><td>${safe(row.posicion ?? i + 1)}</td><td>${safe(row.piloto || row.nombre || "—")}</td><td>${safe(row.categoria || "—")}</td><td>${safe(row.puntos ?? row.totalPuntos ?? "—")}</td></tr>`).join("") || '<tr><td colspan="4">No hay clasificación disponible.</td></tr>'}</tbody></table></div><h3 style="margin-top:20px">Resultados por carrera</h3><div class="race-results">${raceCardsMarkup(payload)}</div></article>`;
+    const historyRaceRoot = $("#history-content .race-results");
+    connectRaceSelector(historyRaceRoot, payload);
   };
 }
 function showGallery(items = [], albums = []) {
